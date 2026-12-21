@@ -58,6 +58,14 @@ extern RawZoneInfo* ZoneInfos;
 extern int16_t&     TotalMapZones;
 extern RawZone*     MapZones;
 
+// Reads the NavigationZone/ZoneInfo capacity currently patched into the game.
+// Without a zone limit adjuster this is the original 380.
+int GetZoneArrayCapacity();
+
+// Resolves the current NavigationZone and ZoneInfo array bases through the
+// game's own accessors. FLA patches those accessors after relocating the arrays.
+void RefreshZoneArrayPointers();
+
 void InitRawGamePointers();
 
 } // namespace exgw

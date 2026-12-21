@@ -267,7 +267,7 @@ bool DynamicWarManager::IsCandidateZone(const EnhancedZone& zone) const
         return false;
     if (zone.x2 <= zone.x1 || zone.y2 <= zone.y1)
         return false;
-    if (zone.zoneInfoIndex < 0 || zone.zoneInfoIndex >= kMaxZoneInfos)
+    if (zone.zoneInfoIndex < 0 || zone.zoneInfoIndex >= GetZoneArrayCapacity())
         return false;
     return zone.gangStrength > 0;
 }

@@ -5,9 +5,13 @@
 本模组保留 ExGangWars 原有的 CJ 主动帮派战争，同时增加自动帮派战争、地图 MOD Zone 支持、真实 NPC 战斗、战场资源加载、领地持久化、地图标记和战争提示。
 
 > 适用于 **GTA San Andreas 1.0 US**。需要可用的 ASI Loader。不要与原版 `ExGangWars.asi` 同时安装。
+>
+> **重要：本模组会把地图地盘归属和帮派信息写入 GTA SA 原版 ZoneInfo，并随存档保存。建议开新存档游玩；如果要使用旧存档，请先备份。**
 
 ## 近期变更
 
+- FLA Zone 支持已实测：`[IPL] Navigation zones = 440` 时，本模组读取到 `capacity=440`，并成功扫描超过原版 380 的 Zone（测试中 `navigation=381, mapped=380`）；扩展后的 NavigationZone/ZoneInfo 数组和容量均由游戏函数动态解析。
+- Zone 扫描改为通过游戏函数解析当前 NavigationZone/ZoneInfo 数组基址，并读取游戏实际容量；安装 fastman92 Limit Adjuster 并提高 `[IPL] Navigation zones` 后，本模组可以跟随其扩展后的数组，不再固定为 380。
 - NPC 随机武器池改为由 `RandomWeaponIDs` 显式控制。默认池为 9 把稳定枪械加催泪瓦斯；自动扫描全部武器的行为已撤回，默认不再随机到 RPG、手榴弹、燃烧瓶等武器。
 - 新增 `RandomNPCArmorChance`：每个 NPC 默认有 20% 概率额外获得 100 护甲；防弹衣作为独立护甲处理，不作为武器。
 - 保留此前的自定义 NPC 雷达标记、自动战争开始/结束提示、NPC 任务清理和延迟释放等改动。
@@ -25,7 +29,7 @@
 
 ### Zone 与地图 MOD 支持
 
-- 扫描游戏当前加载的全部 Navigation Zone，包括地图 MOD 新增的 Zone。
+- 扫描游戏当前加载的全部 Navigation Zone，包括地图 MOD 新增的 Zone。原版数组容量为 380；使用 fastman92 Limit Adjuster 扩展 `Navigation zones` 后，本模组会通过游戏函数读取扩展后的数组和实际容量。
 - 使用 Zone Label 作为稳定识别名；重复 Label 使用 `#1`、`#2` 后缀。
 - 检测共享 ZoneInfo，并为参与 Enhanced 的 Zone 分配独立 ZoneInfo，避免修改一个领地的 GangStrength 影响另一个领地。
 - 领地归属和 GangStrength 保存在 GTA SA 原版 ZoneInfo 数据中，不使用独立 `.dat` 文件，随原版存档保存。
@@ -60,6 +64,7 @@
 
 ### 存档与安全
 
+- 本模组会把地图领地归属和 GangStrength 写入 GTA SA 原版 ZoneInfo，并随存档保存。因此建议开新存档游玩；如果要继续使用旧存档，请先备份。
 - 自动战争进行中的临时状态不写入存档；读档后自动战争重新等待。
 - 战争正常结束后不删除存活 NPC，而是恢复关系并交给游戏正常人口/距离系统管理。
 - 离开战场的 NPC 先标记为移出战斗并延迟清理，不在战斗过程中直接 `CPopulation::RemovePed()`。
@@ -70,8 +75,9 @@
 1. 备份游戏目录，避免覆盖原版文件。
 2. 移除或禁用游戏根目录原有的 `ExGangWars.asi`，避免两套补丁重复安装。
 3. 确保游戏已有 ASI Loader。
-4. 将 `ExGangWarsEnhanced.asi` 和 `ExGangWarsEnhanced.ini` 放到 `gta_sa.exe` 所在目录。
-5. 启动游戏，日志写入 `ExGangWarsEnhanced.log`。
+4. 建议开新存档游玩；如果要读取旧存档，请先备份。
+5. 将 `ExGangWarsEnhanced.asi` 和 `ExGangWarsEnhanced.ini` 放到 `gta_sa.exe` 所在目录。
+6. 启动游戏，日志写入 `ExGangWarsEnhanced.log`。
 
 如果游戏中存在原版 `ExGangWars.ini`，本模组会读取 `ExGangWarsEnhanced.ini` 并在缺少配置项时回退到 `ExGangWars.ini`。全新安装只需要 `ExGangWarsEnhanced.ini`。
 
@@ -148,7 +154,7 @@ build/Release/ExGangWarsEnhanced.asi
 
 | 内容 | 当前支持 | 限制 |
 |---|---|---|
-| 地图 MOD 新增 Zone | 可在 `[EnhancedZones]` 中指定为帮派 Zone | 必须是 Navigation Zone，不能只是 map zone；Navigation Zone/ZoneInfo 数组容量为 380；共享 ZoneInfo 且数组已满时会被排除 |
+| 地图 MOD 新增 Zone | 可在 `[EnhancedZones]` 中指定为帮派 Zone | 必须是 Navigation Zone，不能只是 map zone；原版约 380 个 Navigation Zone/ZoneInfo；使用 fastman92 Limit Adjuster 的 `[IPL] Navigation zones` 扩容后，本模组会读取扩展后的实际容量（FLA 同时扩展 ZoneInfo）；共享 ZoneInfo 且数组已满时会被排除 |
 | 武器 MOD 新增武器 | 将武器 ID 加入 `RandomWeaponIDs` 后可随机 | 仅接受 0-79 号 ID（游戏 `MAX_WEAPON_INFOS` 为 80）；必须有有效武器信息、模型和槽位，无效 ID 会被跳过并记录警告 |
 | 帮派 Ped Group 新增模型 | 加入现有帮派 Ped Group 的可用槽位后可随机 | Group ID 必须在 0-56 范围内；每组最多 21 个模型；模型 ID 必须小于 30000 |
 
@@ -159,6 +165,7 @@ build/Release/ExGangWarsEnhanced.asi
 - `CPopulation::m_PedGroups[57][21]` 和 `CPopulation::m_nNumPedsInGroup[57]` 是引擎固定数组，当前 Mod 的 `Group < 57` 和每组 21 个模型上限直接对应它们。
 - `pedgrp.dat` 的加载器每组最多读取 21 个模型，第 22 个及之后的模型不会被游戏加载。
 - `model < 30000` 是本模组自己的检查；`CEntity::m_nModelIndex` 是 16 位有符号 `short`，游戏的实体模型索引实际上限为 32767。因此理论上可以把 30000 上限放宽到 32767，但不能超过该范围。
+- FLA 的 `[PED STREAMING] Pedgrp peds per group` 可以扩展游戏每组的模型数量，但本模组当前仍按 21 个模型读取，尚未接入该扩展；Ped Group 数量也仍固定为 57。
 - 当前没有实现“每帮派额外模型列表”来绕过 Ped Group 57/21 限制。如果只针对自动战争 NPC 做这种列表，可以绕过引擎 Ped Group，但不会改变游戏原版帮派人口系统；要让原版 Ped Group 本身支持更多 Group 或更多模型，需要扩展引擎数组/加载器或使用相应 Limit Adjuster。
 
 ## 测试配置

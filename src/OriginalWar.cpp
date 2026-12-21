@@ -108,7 +108,9 @@ int32_t GetRivalGangsTotalDensity(uint32_t zoneInfoIndex)
     }
 
     int32_t totalStrength = 0;
-    const auto info = std::clamp<uint32_t>(zoneInfoIndex, 0, kMaxZoneInfos - 1);
+    const int capacity = GetZoneArrayCapacity();
+    const auto info = std::min<uint32_t>(
+        zoneInfoIndex, static_cast<uint32_t>(capacity - 1));
     for (int32_t i = 0; i < kNumGangs; ++i)
     {
         if (g_gangPatchInfo[i].canFightWith)
@@ -131,7 +133,8 @@ void __cdecl UpdateTerritoryUnderControlPercentage()
     for (auto& it : zonesForGang)
         it.first = index++;
 
-    const int navCount = std::clamp<int>(TotalNavigationZones, 0, kMaxNavigationZones);
+    const int navCount = std::clamp<int>(
+        TotalNavigationZones, 0, GetZoneArrayCapacity());
     for (int32_t i = 0; i < navCount; ++i)
     {
         const uint32_t infoIndex = NavigationZones[i].zoneInfoIndex;

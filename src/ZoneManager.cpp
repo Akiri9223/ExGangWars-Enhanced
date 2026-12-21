@@ -99,8 +99,11 @@ uint64_t ZoneManager::ComputeFingerprint() const
         }
     };
 
-    const int16_t navCount = std::clamp<int16_t>(TotalNavigationZones, 0, kMaxNavigationZones);
-    const int16_t infoCount = std::clamp<int16_t>(TotalZoneInfos, 0, kMaxZoneInfos);
+    const int capacity = GetZoneArrayCapacity();
+    const int16_t navCount = static_cast<int16_t>(
+        std::clamp<int>(TotalNavigationZones, 0, capacity));
+    const int16_t infoCount = static_cast<int16_t>(
+        std::clamp<int>(TotalZoneInfos, 0, capacity));
     mix(&navCount, sizeof(navCount));
     mix(&infoCount, sizeof(infoCount));
 
@@ -123,11 +126,17 @@ uint64_t ZoneManager::ComputeFingerprint() const
 
 bool ZoneManager::Scan(const char* reason, bool force)
 {
+    RefreshZoneArrayPointers();
+    const int zoneCapacity = GetZoneArrayCapacity();
+
     if (TotalNavigationZones <= 0 || NavigationZones == nullptr ||
         TotalZoneInfos < 0 || ZoneInfos == nullptr)
     {
         return false;
     }
+
+    Log("Zone arrays resolved: navigation=%p zoneinfo=%p capacity=%d",
+        static_cast<void*>(NavigationZones), static_cast<void*>(ZoneInfos), zoneCapacity);
 
     const uint64_t fingerprint = ComputeFingerprint();
     if (!force && m_ready && fingerprint == m_lastFingerprint)
@@ -136,8 +145,9 @@ bool ZoneManager::Scan(const char* reason, bool force)
         return false;
     }
 
-    Log("Zone scan started (%s, navigation=%d, zoneinfo=%d, mapzones=%d)",
-        reason ? reason : "unspecified", TotalNavigationZones, TotalZoneInfos, TotalMapZones);
+    Log("Zone scan started (%s, navigation=%d, zoneinfo=%d, mapzones=%d, capacity=%d)",
+        reason ? reason : "unspecified", TotalNavigationZones, TotalZoneInfos, TotalMapZones,
+        zoneCapacity);
 
     bool modified = false;
     BuildZones(modified);
@@ -173,8 +183,9 @@ void ZoneManager::BuildZones(bool& modified)
     m_knownInfoIndexes.clear();
     m_enabledInfoIndexes.clear();
 
-    const int navCount = std::clamp<int>(TotalNavigationZones, 0, kMaxNavigationZones);
-    const int infoCount = std::clamp<int>(TotalZoneInfos, 0, kMaxZoneInfos);
+    const int capacity = GetZoneArrayCapacity();
+    const int navCount = std::clamp<int>(TotalNavigationZones, 0, capacity);
+    const int infoCount = std::clamp<int>(TotalZoneInfos, 0, capacity);
 
     struct PendingZone
     {
@@ -292,14 +303,15 @@ bool ZoneManager::EnsureUniqueZoneInfo(EnhancedZone& zone, bool originalInfoShar
     }
 
     const int oldInfoIndex = zone.zoneInfoIndex;
-    if (oldInfoIndex < 0 || oldInfoIndex >= kMaxZoneInfos)
+    const int capacity = GetZoneArrayCapacity();
+    if (oldInfoIndex < 0 || oldInfoIndex >= capacity)
         return false;
 
-    if (TotalZoneInfos >= kMaxZoneInfos)
+    if (TotalZoneInfos >= capacity)
     {
         Log("WARNING zone[%d] label=%s text=%s shares ZoneInfo %d and the %d-slot ZoneInfo array is full; "
             "the zone is excluded from Enhanced wars to avoid corrupting another territory",
-            zone.runtimeIndex, zone.label.c_str(), zone.textLabel.c_str(), oldInfoIndex, kMaxZoneInfos);
+            zone.runtimeIndex, zone.label.c_str(), zone.textLabel.c_str(), oldInfoIndex, capacity);
         return false;
     }
 

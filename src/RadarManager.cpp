@@ -76,7 +76,7 @@ void RadarManager::UpdateInfoColour(int infoIndex, RawZoneInfo& info, bool disab
 
 void RadarManager::FillZonesWithGangColours(bool disableColours)
 {
-    const int count = std::clamp<int>(TotalZoneInfos, 0, kMaxZoneInfos);
+    const int count = std::clamp<int>(TotalZoneInfos, 0, GetZoneArrayCapacity());
     for (int i = 0; i < count; ++i)
         UpdateInfoColour(i, ZoneInfos[i], disableColours);
 }

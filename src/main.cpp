@@ -63,6 +63,10 @@ void __cdecl HookedZonesLoad()
     if (g_zoneLoadHook)
         g_zoneLoadHook->unsafe_ccall();
 
+    // Resolve the current arrays immediately after a save load, before any
+    // later game hook uses ZoneInfos/NavigationZones.
+    RefreshZoneArrayPointers();
+
     // The game has just replaced the zone arrays. Drop any old dynamic-war
     // handles before the next game tick scans the restored data.
     Log("Save zone data restored: navigation=%d zoneinfos=%d mapzones=%d",
