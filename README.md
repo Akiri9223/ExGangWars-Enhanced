@@ -1,3 +1,9 @@
+# 截图
+<img width="1920" height="1080" alt="Capturer_2026-12-22_004450_763" src="https://github.com/user-attachments/assets/aedc85f1-d0b1-4a55-819d-8fda0c0d84d4" />
+<img width="1920" height="1080" alt="Capturer_2026-12-22_004510_002" src="https://github.com/user-attachments/assets/0f37433d-4587-424d-93ee-c58c74d23471" />
+
+
+
 # ExGangWars Enhanced
 
 基于 [ExGangWars](https://github.com/CookiePLMonster/ExGangWars) 的 GTA San Andreas ASI 帮派战争扩展。
